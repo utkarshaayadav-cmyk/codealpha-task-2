@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calculator</title>
+<style>
+body {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: Arial, sans-serif;
+}
+
+.calculator {
+  background: #1e1e2f;
+  padding: 20px;
+  border-radius: 16px;
+  width: 280px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.display {
+  background: #111;
+  color: #fff;
+  font-size: 2rem;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: right;
+  margin-bottom: 15px;
+  overflow-x: auto;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+button {
+  padding: 18px;
+  font-size: 1.2rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #2d2d44;
+  color: #fff;
+  transition: transform 0.1s, background 0.2s;
+}
+
+button:hover {
+  background: #3a3a5c;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+.operator {
+  background: #ff8c42;
+}
+
+.operator:hover {
+  background: #ff9f5c;
+}
+
+.equal {
+  background: #3ddc97;
+  color: #000;
+  grid-column: span 2;
+}
+
+.clear {
+  background: #ff4d4d;
+}
+
+.clear:hover {
+  background: #ff6666;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button class="clear">C</button>
+    <button class="operator">÷</button>
+    <button class="operator">×</button>
+    <button class="operator">−</button>
+
+    <button>7</button>
+    <button>8</button>
+    <button>9</button>
+    <button class="operator">+</button>
+
+    <button>4</button>
+    <button>5</button>
+    <button>6</button>
+    <button>.</button>
+
+    <button>1</button>
+    <button>2</button>
+    <button>3</button>
+    <button class="equal">=</button>
+
+    <button style="grid-column: span 2;">0</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById("display")
+const buttons = document.querySelectorAll("button")
+let current = ""
+let resultShown = false
+
+function updateDisplay(value) {
+  display.textContent = value || "0"
+}
+
+function calculate() {
+  try {
+    const expression = current
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+    current = eval(expression).toString()
+    updateDisplay(current)
+    resultShown = true
+  } catch {
+    updateDisplay("Error")
+    current = ""
+  }
+}
+
+buttons.forEach(button => {
+  button.addEventListener("click", () => {
+    const value = button.textContent
+
+    if (value === "C") {
+      current = ""
+      updateDisplay(current)
+      return
+    }
+
+    if (value === "=") {
+      calculate()
+      return
+    }
+
+    if (resultShown && /[0-9.]/.test(value)) {
+      current = value
+      resultShown = false
+    } else {
+      current += value
+      resultShown = false
+    }
+
+    updateDisplay(current)
+  })
+})
+
+document.addEventListener("keydown", e => {
+  const key = e.key
+
+  if ("0123456789.+-*/".includes(key)) {
+    if (resultShown && /[0-9.]/.test(key)) current = ""
+    resultShown = false
+    current += key
+    updateDisplay(current)
+  }
+
+  if (key === "Enter") calculate()
+  if (key === "Backspace") {
+    current = current.slice(0, -1)
+    updateDisplay(current)
+  }
+  if (key.toLowerCase() === "c") {
+    current = ""
+    updateDisplay(current)
+  }
+})
+</script>
+
+</body>
+</html>
